@@ -125,6 +125,7 @@ function cutCandidates(routine: Routine): CutAction[] {
               }
             : null;
         }
+        /* istanbul ignore next: compile-time exhaustiveness guard */
         default:
           return assertNever(task.flexibility);
       }
@@ -164,6 +165,7 @@ function applyCut(routine: Routine, cut: CutAction): Routine {
             flexibility: { kind: 'fixed' },
             departsAt: undefined,
           };
+        /* istanbul ignore next: compile-time exhaustiveness guard */
         default:
           return assertNever(cut);
       }
@@ -171,6 +173,7 @@ function applyCut(routine: Routine, cut: CutAction): Routine {
   };
 }
 
+/* istanbul ignore next: compile-time exhaustiveness guard */
 function assertNever(value: never): never {
   throw new Error(`Unsupported value: ${JSON.stringify(value)}`);
 }

@@ -58,6 +58,36 @@ describe('cutsForTarget', () => {
     });
   });
 
+  it('sacrificeOrder 相同时按任务顺序应用', () => {
+    const result = cutsForTarget(
+      routine({
+        tasks: [
+          task({
+            id: 'tea',
+            durationMinutes: 5,
+            flexibility: { kind: 'skippable' },
+            sacrificeOrder: 0,
+          }),
+          task({
+            id: 'breakfast',
+            durationMinutes: 10,
+            flexibility: { kind: 'skippable' },
+            sacrificeOrder: 0,
+          }),
+          task({ id: 'commute', durationMinutes: 20 }),
+        ],
+      }),
+      parseClock('08:40', serviceDate),
+      serviceDate,
+    );
+
+    expect(result.cuts).toEqual([
+      { taskId: 'tea', action: 'skip', savedMinutes: 5 },
+      { taskId: 'breakfast', action: 'skip', savedMinutes: 10 },
+    ]);
+    expectLocalClock(result.resultingStart, 2026, 5, 12, 8, 40);
+  });
+
   it('compress 砍法：省 = 当前时长 - minMinutes', () => {
     const result = cutsForTarget(
       routine({
@@ -100,6 +130,36 @@ describe('cutsForTarget', () => {
       { taskId: 'commute', action: 'swap', toName: 'taxi', toMinutes: 8, savedMinutes: 12 },
     ]);
     expectLocalClock(result.resultingStart, 2026, 5, 12, 8, 32);
+  });
+
+  it('swap 是最后一刀时应用替换并刚好达到目标', () => {
+    const result = cutsForTarget(
+      routine({
+        tasks: [
+          task({
+            id: 'breakfast',
+            durationMinutes: 10,
+            flexibility: { kind: 'compressible', minMinutes: 5 },
+            sacrificeOrder: 0,
+          }),
+          task({
+            id: 'commute',
+            durationMinutes: 30,
+            flexibility: { kind: 'swappable', altName: 'taxi', altMinutes: 15 },
+            sacrificeOrder: 1,
+          }),
+        ],
+      }),
+      parseClock('08:40', serviceDate),
+      serviceDate,
+    );
+
+    expect(result.achievable).toBe(true);
+    expect(result.cuts).toEqual([
+      { taskId: 'breakfast', action: 'compress', toMinutes: 5, savedMinutes: 5 },
+      { taskId: 'commute', action: 'swap', toName: 'taxi', toMinutes: 15, savedMinutes: 15 },
+    ]);
+    expectLocalClock(result.resultingStart, 2026, 5, 12, 8, 40);
   });
 
   it('skip 砍法：省 = 整段时长', () => {

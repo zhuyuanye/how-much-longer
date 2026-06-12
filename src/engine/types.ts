@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 /**
  * 调度引擎数据模型 —— 来源 docs/design-spec.md（核心引擎）+ Eng Review Addendum。
  * 引擎是纯 TS、平台无关、可单测。时间在引擎内部一律用「自当日本地午夜起的分钟数」

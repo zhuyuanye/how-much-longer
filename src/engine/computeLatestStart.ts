@@ -62,12 +62,7 @@ function constraintsAreFeasible(routine: Routine, date: Date, endpoint: Date): b
     )
     .filter((anchor): anchor is { index: number; time: Date } => anchor !== null);
 
-  for (let anchorIndex = 0; anchorIndex < anchors.length; anchorIndex += 1) {
-    const current = anchors[anchorIndex];
-    if (!current) {
-      continue;
-    }
-
+  for (const [anchorIndex, current] of anchors.entries()) {
     const next = anchors[anchorIndex + 1];
     const nextIndex = next?.index ?? routine.tasks.length;
     const nextTime = next?.time ?? endpoint;

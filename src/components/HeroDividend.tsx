@@ -1,0 +1,126 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { colors, font, space, type } from '../theme';
+
+interface HeroDividendProps {
+  dividendMinutes: number;
+  latestClock: string;
+  cutButStillLate: boolean;
+  lateByMinutes: number;
+}
+
+export const HeroDividend = React.memo(function HeroDividend({
+  dividendMinutes,
+  latestClock,
+  cutButStillLate,
+  lateByMinutes,
+}: HeroDividendProps) {
+  if (cutButStillLate) {
+    return (
+      <View style={styles.root}>
+        <Text allowFontScaling style={styles.tag}>
+          今天有点紧
+        </Text>
+        <Text allowFontScaling style={styles.lead}>
+          最多帮你到
+        </Text>
+        <Text allowFontScaling style={[styles.number, styles.clockNumber]}>
+          {latestClock}
+        </Text>
+        <Text allowFontScaling style={styles.latest}>
+          全砍光也会晚 {lateByMinutes} 分钟
+        </Text>
+      </View>
+    );
+  }
+
+  if (dividendMinutes <= 0) {
+    return (
+      <View style={styles.root}>
+        <Text allowFontScaling style={styles.tag}>
+          这次别赖了
+        </Text>
+        <Text allowFontScaling style={styles.lead}>
+          该起了
+        </Text>
+        <Text allowFontScaling style={[styles.number, styles.nowText]}>
+          现在起刚好
+        </Text>
+        <Text allowFontScaling style={styles.latest}>
+          再睡就得砍点东西，要不要？
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.root}>
+      <Text allowFontScaling style={styles.tag}>
+        早安，别急
+      </Text>
+      <Text allowFontScaling style={styles.lead}>
+        你还能睡
+      </Text>
+      <View style={styles.numberLine}>
+        <Text allowFontScaling style={styles.number}>
+          {dividendMinutes}
+        </Text>
+        <Text allowFontScaling style={styles.unit}>
+          分钟
+        </Text>
+      </View>
+      <Text allowFontScaling style={styles.latest}>
+        最晚 {latestClock} 起，照常来得及
+      </Text>
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  root: {
+    paddingTop: space.lg,
+  },
+  tag: {
+    color: colors.inkSoft,
+    fontSize: type.tag.fontSize,
+    letterSpacing: type.tag.letterSpacing,
+    marginBottom: space.sm,
+  },
+  lead: {
+    color: colors.ink,
+    fontSize: type.heroLead.fontSize,
+    fontWeight: type.heroLead.fontWeight,
+  },
+  numberLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: space.sm,
+  },
+  number: {
+    color: colors.accent,
+    fontFamily: font.display,
+    fontSize: type.heroNumber.fontSize,
+    fontWeight: type.heroNumber.fontWeight,
+    letterSpacing: type.heroNumber.letterSpacing,
+    lineHeight: 78,
+  },
+  clockNumber: {
+    color: colors.accent,
+    fontSize: 52,
+    lineHeight: 58,
+  },
+  nowText: {
+    color: colors.ink,
+    fontSize: 38,
+    lineHeight: 48,
+  },
+  unit: {
+    color: colors.inkRead,
+    fontSize: 22,
+  },
+  latest: {
+    color: colors.inkRead,
+    fontSize: type.latest.fontSize,
+    marginTop: space.xs,
+  },
+});

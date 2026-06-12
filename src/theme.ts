@@ -44,7 +44,7 @@ export const font = {
 } as const;
 
 export const type = {
-  heroNumber: { fontSize: 72, fontWeight: '300' as const, letterSpacing: -0.5 },
+  heroNumber: { fontSize: 72, fontWeight: '300' as const, letterSpacing: 0 },
   heroLead: { fontSize: 18, fontWeight: '500' as const },
   latest: { fontSize: 15 },
   sliderQ: { fontSize: 14, fontWeight: '600' as const },
