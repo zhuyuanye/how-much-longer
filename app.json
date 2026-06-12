@@ -17,7 +17,8 @@
       "package": "com.zhuyuanye.howmuchlonger"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "expo-asset"
     ]
   }
 }
