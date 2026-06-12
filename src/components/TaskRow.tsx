@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, HIT_SLOP_MIN, radius, space, type } from '../theme';
+import { colors, font, HIT_SLOP_MIN, radius, space, type } from '../theme';
 import type { Flexibility, Task } from '../engine/types';
 
 interface TaskRowProps {
@@ -28,6 +28,7 @@ export const TaskRow = React.memo(function TaskRow({
         accessibilityHint="点一项就改"
         hitSlop={8}
         onPress={onPress}
+        testID={`task-row-${task.id}`}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <Text allowFontScaling style={styles.grip}>
@@ -46,7 +47,7 @@ export const TaskRow = React.memo(function TaskRow({
         <Text allowFontScaling style={styles.flex}>
           {flexLabel(task.flexibility)}
         </Text>
-        <Text allowFontScaling style={styles.duration}>
+        <Text allowFontScaling style={styles.duration} testID={`task-row-duration-${task.id}`}>
           {task.durationMinutes}分
         </Text>
       </Pressable>
@@ -186,8 +187,9 @@ const styles = StyleSheet.create({
     minWidth: 46,
     textAlign: 'right',
     color: colors.ink,
+    fontFamily: font.displayMedium,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   editor: {
     paddingBottom: space.md,

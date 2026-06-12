@@ -38,8 +38,9 @@ export const HIT_SLOP_MIN = 44;
 export const font = {
   /** 中文正文：系统默认（PingFang SC / 思源），零增包。 */
   body: undefined as string | undefined,
-  /** 英雄数字（拉丁字）：有性格的轻量显示体。占位 Fraunces，未 bundle 前回退衬线。 */
-  display: 'Fraunces',
+  /** 英雄数字（拉丁字）：App.tsx 通过 expo-font 加载同名 Fraunces family。 */
+  display: 'Fraunces_300Light',
+  displayMedium: 'Fraunces_500Medium',
   displayFallback: 'serif',
 } as const;
 

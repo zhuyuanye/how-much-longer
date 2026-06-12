@@ -24,7 +24,12 @@ export const HeroDividend = React.memo(function HeroDividend({
         <Text allowFontScaling style={styles.lead}>
           最多帮你到
         </Text>
-        <Text allowFontScaling style={[styles.number, styles.clockNumber]}>
+        <Text
+          allowFontScaling
+          accessibilityLabel={`最多帮你到 ${latestClock}`}
+          style={[styles.number, styles.clockNumber]}
+          testID="hero-dividend-text"
+        >
           {latestClock}
         </Text>
         <Text allowFontScaling style={styles.latest}>
@@ -43,7 +48,12 @@ export const HeroDividend = React.memo(function HeroDividend({
         <Text allowFontScaling style={styles.lead}>
           该起了
         </Text>
-        <Text allowFontScaling style={[styles.number, styles.nowText]}>
+        <Text
+          allowFontScaling
+          accessibilityLabel="现在起刚好"
+          style={[styles.number, styles.nowText]}
+          testID="hero-dividend-text"
+        >
           现在起刚好
         </Text>
         <Text allowFontScaling style={styles.latest}>
@@ -62,7 +72,12 @@ export const HeroDividend = React.memo(function HeroDividend({
         你还能睡
       </Text>
       <View style={styles.numberLine}>
-        <Text allowFontScaling style={styles.number}>
+        <Text
+          allowFontScaling
+          accessibilityLabel={`你还能睡 ${dividendMinutes} 分钟`}
+          style={styles.number}
+          testID="hero-dividend-text"
+        >
           {dividendMinutes}
         </Text>
         <Text allowFontScaling style={styles.unit}>

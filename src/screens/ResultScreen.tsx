@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  LayoutAnimation,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  UIManager,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   computeLatestStart,
@@ -18,6 +26,10 @@ import { colors, space } from '../theme';
 
 interface ResultScreenProps {
   now?: Date;
+}
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
 /**
@@ -181,6 +193,16 @@ const CutsPanel = React.memo(function CutsPanel({
   lateByMinutes,
   dividendMinutes,
 }: CutsPanelProps) {
+  const cutsSignature = cuts.map((cut) => `${cut.taskId}:${cut.action}:${cut.savedMinutes}`).join('|');
+  const previousCutsSignature = React.useRef(cutsSignature);
+
+  useEffect(() => {
+    if (previousCutsSignature.current !== cutsSignature) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      previousCutsSignature.current = cutsSignature;
+    }
+  }, [cutsSignature]);
+
   if (cuts.length === 0) {
     return (
       <Text allowFontScaling style={styles.footnote}>

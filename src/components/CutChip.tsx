@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, StyleSheet, Text } from 'react-native';
 import { colors, radius, space, type } from '../theme';
 import type { CutAction, Task } from '../engine/types';
 import { formatClock } from '../engine/time';
@@ -15,15 +15,44 @@ export const CutChip = React.memo(function CutChip({
   tasks,
   resultingStart,
 }: CutChipProps) {
+  const shouldAnimateEntry = process.env.NODE_ENV !== 'test';
+  const entry = useRef(new Animated.Value(shouldAnimateEntry ? 0 : 1)).current;
   const task = tasks.find((candidate) => candidate.id === cut.taskId);
   const label = actionLabel(cut, task?.name ?? cut.taskId);
 
+  useEffect(() => {
+    if (!shouldAnimateEntry) {
+      return;
+    }
+
+    Animated.timing(entry, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [entry, shouldAnimateEntry]);
+
   return (
-    <View
+    <Animated.View
       accessible
       accessibilityRole="text"
       accessibilityLabel={`${label}，省 ${cut.savedMinutes} 分钟，能到 ${formatClock(resultingStart)}`}
-      style={styles.root}
+      testID={`cut-chip-${cut.taskId}-${cut.action}`}
+      style={[
+        styles.root,
+        {
+          opacity: entry,
+          transform: [
+            {
+              translateY: entry.interpolate({
+                inputRange: [0, 1],
+                outputRange: [8, 0],
+              }),
+            },
+          ],
+        },
+      ]}
     >
       <Text allowFontScaling style={styles.label}>
         {label}
@@ -31,7 +60,7 @@ export const CutChip = React.memo(function CutChip({
       <Text allowFontScaling style={styles.save}>
         省 {cut.savedMinutes} 分钟
       </Text>
-    </View>
+    </Animated.View>
   );
 });
 

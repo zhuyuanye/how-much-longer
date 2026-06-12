@@ -1,0 +1,16 @@
+# appId may need to match the installed native build; run with `maestro test .maestro/smoke.yaml` on a device/simulator. Not run in CI here.
+appId: com.zhuyuanye.howmuchlonger
+---
+- launchApp
+- assertVisible:
+    id: hero-dividend-text
+- assertVisible: "还能睡|现在起"
+- swipe:
+    from:
+      id: sleep-target-slider
+    direction: RIGHT
+    duration: 450
+- assertVisible:
+    id: cut-chip-meal-skip
+- assertVisible: "跳过 做饭吃饭"
+- assertVisible: "公交"

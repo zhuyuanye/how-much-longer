@@ -30,6 +30,7 @@ export const SleepSlider = React.memo(function SleepSlider({
       <Slider
         accessibilityLabel="我想睡到几点"
         accessibilityValue={{ text: targetClock }}
+        testID="sleep-target-slider"
         minimumValue={minimumValue}
         maximumValue={maximumValue}
         step={1}

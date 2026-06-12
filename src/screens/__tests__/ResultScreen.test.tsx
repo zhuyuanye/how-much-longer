@@ -1,9 +1,11 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { LayoutAnimation, StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { ResultScreen } from '../ResultScreen';
 import { DEFAULT_ROUTINE } from '../../storage/defaultRoutine';
 import { loadRoutine } from '../../storage/routine';
 import type { Routine } from '../../engine/types';
+import { font } from '../../theme';
 
 jest.mock('../../storage/routine', () => ({
   loadRoutine: jest.fn(),
@@ -53,7 +55,9 @@ describe('ResultScreen', () => {
     render(<ResultScreen now={fixedNow(7, 5)} />);
 
     expect(await screen.findByText('你还能睡')).toBeTruthy();
-    expect(screen.getByText('18')).toBeTruthy();
+    const heroText = screen.getByTestId('hero-dividend-text');
+    expect(heroText.props.children).toBe(18);
+    expect(StyleSheet.flatten(heroText.props.style).fontFamily).toBe(font.display);
     expect(screen.getByText(/最晚 7:23 起/)).toBeTruthy();
   });
 
@@ -68,13 +72,26 @@ describe('ResultScreen', () => {
   });
 
   it('surfaces cuts when the sleep target slider moves later', async () => {
+    jest.useFakeTimers();
     mockedLoadRoutine.mockResolvedValueOnce(testRoutine());
+    const configureNextSpy = jest
+      .spyOn(LayoutAnimation, 'configureNext')
+      .mockImplementation(() => undefined);
 
     render(<ResultScreen now={fixedNow(7, 5)} />);
 
-    const slider = await screen.findByLabelText('我想睡到几点');
+    const slider = await screen.findByTestId('sleep-target-slider');
+    expect(slider.props.accessibilityLabel).toBe('我想睡到几点');
+
     fireEvent(slider, 'valueChange', 450);
 
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    jest.useRealTimers();
+
+    expect(configureNextSpy).toHaveBeenCalledWith(LayoutAnimation.Presets.easeInEaseOut);
+    expect(screen.getByTestId('cut-chip-meal-skip')).toBeTruthy();
     expect(screen.getByText('跳过 做饭吃饭')).toBeTruthy();
     expect(screen.getByText('省 25 分钟')).toBeTruthy();
   });
@@ -86,7 +103,17 @@ describe('ResultScreen', () => {
 
     expect(await screen.findByText('洗漱')).toBeTruthy();
     expect(screen.getByText('做饭吃饭')).toBeTruthy();
+    expect(screen.getByTestId('task-row-commute')).toBeTruthy();
     expect(screen.getByText('公交')).toBeTruthy();
     expect(screen.getByText('改成你的，30秒')).toBeTruthy();
+  });
+
+  it('uses the display family for task duration numbers', async () => {
+    mockedLoadRoutine.mockResolvedValueOnce(testRoutine());
+
+    render(<ResultScreen now={fixedNow(7, 5)} />);
+
+    const durationText = await screen.findByTestId('task-row-duration-meal');
+    expect(StyleSheet.flatten(durationText.props.style).fontFamily).toBe(font.displayMedium);
   });
 });
