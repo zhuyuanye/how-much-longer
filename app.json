@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "how-much-longer",
+    "slug": "how-much-longer",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "howmuchlonger",
+    "splash": {
+      "backgroundColor": "#FBF6EE"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.zhuyuanye.howmuchlonger"
+    },
+    "android": {
+      "package": "com.zhuyuanye.howmuchlonger"
+    }
+  }
+}
