@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* ===== Design tokens — "轻松 / 不受约束" 的视觉语言 =====
+     气质：清晨柔光、低对比、留白多、圆润。不是闹钟的严肃感。 */
+  :root{
+    --bg:        #FBF6EE;   /* 暖奶油，清晨第一缕光 */
+    --bg-soft:   #F3EADB;   /* 比背景再深一点的暖色块 */
+    --ink:       #3B342B;   /* 主文字，暖棕墨，不是纯黑（黑=严肃） */
+    --ink-soft:  #9A8E7C;   /* 次级文字，柔褪色 */
+    --accent:    #E0A368;   /* 黎明柔琥珀，唯一的暖强调色 */
+    --accent-2:  #A7B6A3;   /* 雾感鼠尾草绿，第二点缀 */
+    --line:      #EADFCD;
+    --radius:    26px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+  body{background:#d9d2c6;display:flex;gap:34px;justify-content:center;align-items:flex-start;
+    padding:46px;font-family:"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;}
+  /* iPhone 外壳 */
+  .phone{width:330px;height:715px;background:var(--bg);border-radius:46px;position:relative;
+    box-shadow:0 24px 60px rgba(60,48,30,.28);overflow:hidden;display:flex;flex-direction:column;}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:140px;height:26px;
+    background:#111;border-radius:0 0 18px 18px;z-index:5;}
+  .status{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:13px;
+    color:var(--ink);font-weight:600;}
+  .screen{flex:1;display:flex;flex-direction:column;padding:8px 28px 26px;}
+  .label-tag{margin-top:30px;font-size:13px;color:var(--ink-soft);letter-spacing:.12em;}
+  /* 英雄数字 */
+  .hero{margin-top:8px;}
+  .hero .lead{font-size:21px;color:var(--ink);font-weight:500;}
+  .hero .big{font-size:96px;line-height:.96;font-weight:300;color:var(--ink);letter-spacing:-.02em;
+    margin-top:4px;}
+  .hero .big b{color:var(--accent);font-weight:500;}
+  .hero .unit{font-size:30px;font-weight:300;color:var(--ink-soft);}
+  .latest{margin-top:18px;font-size:16px;color:var(--ink-soft);}
+  .latest b{color:var(--ink);font-weight:600;}
+  /* 滑块 */
+  .slider-wrap{margin-top:auto;background:var(--bg-soft);border-radius:var(--radius);padding:22px 22px 26px;}
+  .slider-wrap .q{font-size:15px;color:var(--ink);font-weight:600;}
+  .track{position:relative;height:8px;background:#E7DAC4;border-radius:8px;margin:26px 4px 8px;}
+  .fill{position:absolute;left:0;top:0;height:8px;width:62%;background:var(--accent);border-radius:8px;}
+  .knob{position:absolute;left:62%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;
+    background:#fff;border-radius:50%;box-shadow:0 4px 12px rgba(224,163,104,.5);border:3px solid var(--accent);}
+  .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);padding:0 2px;}
+  /* 砍刀 chips（拖晚后柔和浮现） */
+  .cuts{margin-top:18px;display:flex;flex-direction:column;gap:10px;}
+  .cuts .hint{font-size:13px;color:var(--ink-soft);}
+  .chip{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:13px 16px;font-size:15px;color:var(--ink);}
+  .chip .save{color:var(--accent);font-weight:600;font-size:14px;}
+  .chip.green .save{color:#7f967a;}
+  .foot{margin-top:18px;text-align:center;font-size:13px;color:var(--ink-soft);}
+  /* 第二屏：负红利态 */
+  .alt .big{font-size:60px;}
+  .alt .lead{color:var(--accent);}
+  .caption{width:330px;text-align:center;color:#5b5345;font-size:13px;margin-top:14px;font-family:system-ui;}
+  .col{display:flex;flex-direction:column;align-items:center;}
+</style>
+</head>
+<body>
+  <!-- 主态：还能睡 -->
+  <div class="col">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status"><span>7:05</span><span>缓冲 5 分 · 已开</span></div>
+    <div class="screen">
+      <div class="label-tag">早安，别急</div>
+      <div class="hero">
+        <div class="lead">你还能睡</div>
+        <div class="big"><b>18</b><span class="unit"> 分钟</span></div>
+      </div>
+      <div class="latest">最晚 <b>7:23</b> 起，照常来得及</div>
+
+      <div class="slider-wrap">
+        <div class="q">我想睡到几点</div>
+        <div class="track"><div class="fill"></div><div class="knob"></div></div>
+        <div class="ticks"><span>现在 7:05</span><span>7:23</span><span>7:40</span></div>
+        <div class="cuts">
+          <div class="hint">想睡到 7:35？松开这两样就行：</div>
+          <div class="chip"><span>不做饭，路上买</span><span class="save">+12 分</span></div>
+          <div class="chip green"><span>公交改打车</span><span class="save">+20 分</span></div>
+        </div>
+      </div>
+      <div class="foot">⟡ 闹钟交给我，你接着睡</div>
+    </div>
+  </div>
+  <div class="caption">主态 · 躺床上打开就看到的脸</div>
+  </div>
+
+  <!-- 负红利态：得起了 -->
+  <div class="col">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status"><span>7:26</span><span>缓冲 5 分 · 已开</span></div>
+    <div class="screen alt">
+      <div class="label-tag">这次别赖了</div>
+      <div class="hero">
+        <div class="lead">该起了</div>
+        <div class="big">现在起<span class="unit">刚好</span></div>
+      </div>
+      <div class="latest">再睡就得砍东西了，要不要？</div>
+      <div class="slider-wrap">
+        <div class="q">还想多睡？挑一样松开</div>
+        <div class="cuts" style="margin-top:6px">
+          <div class="chip"><span>不做饭</span><span class="save">能到 7:33</span></div>
+          <div class="chip green"><span>不做饭 + 打车</span><span class="save">能到 7:48</span></div>
+        </div>
+      </div>
+      <div class="foot">⟡ 不砍也行，现在起就是了</div>
+    </div>
+  </div>
+  <div class="caption">负红利态 · 没得睡了也不吓你</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{
+    --bg:#FBF6EE; --bg-soft:#F3EADB; --card:#FFFFFF;
+    --ink:#3B342B;          /* 主文字 */
+    --ink-read:#6E6253;     /* 要读的次级信息 ≥4.5:1（达标） */
+    --ink-soft:#A99C88;     /* 仅纯装饰微文案 */
+    --accent:#D8954F;       /* 黎明琥珀（加深到达标） */
+    --accent-2:#7F9279;     /* 鼠尾草绿（加深） */
+    --line:#EADFCD; --radius:24px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+  body{background:#d9d2c6;display:flex;flex-wrap:wrap;gap:30px 26px;justify-content:center;
+    align-items:flex-start;padding:40px;
+    font-family:"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;}
+  .col{display:flex;flex-direction:column;align-items:center;width:300px;}
+  .phone{width:300px;height:640px;background:var(--bg);border-radius:42px;position:relative;
+    box-shadow:0 20px 50px rgba(60,48,30,.26);overflow:hidden;display:flex;flex-direction:column;}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:22px;
+    background:#111;border-radius:0 0 16px 16px;z-index:5;}
+  .status{display:flex;justify-content:space-between;padding:12px 22px 0;font-size:12px;
+    color:var(--ink);font-weight:600;}
+  .screen{flex:1;display:flex;flex-direction:column;padding:6px 22px 20px;overflow:hidden;}
+  .tag{margin-top:18px;font-size:12px;color:var(--ink-soft);letter-spacing:.1em;}
+  /* 数字显示体（拉丁字）—— Fraunces 占位，用衬线近似那股“有性格的轻量”气质 */
+  .num{font-family:"Fraunces","Iowan Old Style",Georgia,"Times New Roman",serif;}
+  .hero .lead{font-size:18px;color:var(--ink);font-weight:500;margin-top:4px;}
+  .hero .big{font-size:72px;line-height:.96;font-weight:300;color:var(--ink);letter-spacing:-.01em;margin-top:2px;}
+  .hero .big b{color:var(--accent);font-weight:500;}
+  .hero .unit{font-size:22px;color:var(--ink-read);font-family:"PingFang SC",sans-serif;}
+  .latest{margin-top:12px;font-size:15px;color:var(--ink-read);}
+  .latest b{color:var(--ink);font-weight:600;}
+  /* 滑块 */
+  .slider{margin-top:16px;background:var(--bg-soft);border-radius:18px;padding:14px 16px 16px;}
+  .slider .q{font-size:14px;color:var(--ink);font-weight:600;}
+  .track{position:relative;height:7px;background:#E7DAC4;border-radius:7px;margin:18px 4px 7px;}
+  .fill{position:absolute;left:0;top:0;height:7px;border-radius:7px;background:var(--accent);}
+  .knob{position:absolute;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;background:#fff;
+    border-radius:50%;border:3px solid var(--accent);box-shadow:0 3px 9px rgba(216,149,79,.5);}
+  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-read);padding:0 2px;}
+  /* 砍刀 chips */
+  .chip{display:flex;justify-content:space-between;align-items:center;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px;color:var(--ink);margin-top:9px;}
+  .chip .save{color:var(--accent);font-weight:600;font-size:13px;}
+  .chip.g .save{color:var(--accent-2);}
+  .foot{margin-top:auto;text-align:center;font-size:12px;color:var(--ink-soft);padding-top:14px;}
+  /* 任务清单（就地编辑） */
+  .listhead{margin-top:16px;display:flex;justify-content:space-between;align-items:baseline;}
+  .listhead .t{font-size:13px;color:var(--ink-read);font-weight:600;}
+  .listhead .e{font-size:12px;color:var(--accent);font-weight:600;}
+  .row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);}
+  .grip{color:var(--ink-soft);font-size:15px;}
+  .row .nm{flex:1;font-size:15px;color:var(--ink);}
+  .flex{font-size:11px;padding:3px 8px;border-radius:9px;background:var(--bg-soft);color:var(--ink-read);}
+  .flex.skip{background:#F1E7DA;color:#9C7A4E;}
+  .flex.swap{background:#E9EEE6;color:#5E7256;}
+  .dur{font-size:14px;color:var(--ink);font-weight:600;font-family:"Fraunces",Georgia,serif;min-width:46px;text-align:right;}
+  .anchor{font-size:11px;color:var(--accent);margin-left:6px;}
+  /* onboarding */
+  .ob h{display:block;font-size:21px;color:var(--ink);font-weight:600;margin-top:20px;line-height:1.35;}
+  .ob .sub{font-size:13px;color:var(--ink-read);margin-top:8px;}
+  .cta{margin-top:auto;background:var(--accent);color:#fff;text-align:center;font-size:16px;font-weight:600;
+    padding:15px;border-radius:16px;}
+  .cta.ghost{background:transparent;color:var(--ink-read);font-weight:500;font-size:13px;padding:8px;}
+  .cap{text-align:center;color:#5b5345;font-size:12px;margin-top:12px;font-family:system-ui;line-height:1.4;}
+  .alt .big{font-size:46px;}
+  .alt .lead{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- ① 首次 / 空态 -->
+<div class="col"><div class="phone"><div class="notch"></div>
+  <div class="status"><span>7:00</span><span>🔋</span></div>
+  <div class="screen ob">
+    <div class="tag">第一次见</div>
+    <h>30 秒，告诉我<br>你的早晨</h>
+    <div class="sub">我先按一个常见的早晨填好了，改成你的就行。</div>
+    <div class="listhead" style="margin-top:18px"><span class="t">到 9:00 上班 · 之前要做</span></div>
+    <div class="row"><span class="grip">⠿</span><span class="nm">洗漱</span><span class="flex">可压缩</span><span class="dur">15分</span></div>
+    <div class="row"><span class="grip">⠿</span><span class="nm">做饭吃饭</span><span class="flex skip">可跳过</span><span class="dur">40分</span></div>
+    <div class="row"><span class="grip">⠿</span><span class="nm">公交<span class="anchor">⏱ 8:10发车</span></span><span class="flex swap">可打车</span><span class="dur">45分</span></div>
+    <div class="cta">就这样，开始</div>
+    <div class="cta ghost">＋ 加一项 / 全删了自己填</div>
+  </div></div>
+  <div class="cap">① 首次/空态 · 预填模板，不是空白页</div>
+</div>
+
+<!-- ② 主屏 · 正红利（含可编辑清单） -->
+<div class="col"><div class="phone"><div class="notch"></div>
+  <div class="status"><span>7:05</span><span>缓冲5分·已开</span></div>
+  <div class="screen">
+    <div class="tag">早安，别急</div>
+    <div class="hero">
+      <div class="lead">你还能睡</div>
+      <div class="big num"><b>18</b> <span class="unit">分钟</span></div>
+    </div>
+    <div class="latest">最晚 <b>7:23</b> 起，照常来得及</div>
+    <div class="slider">
+      <div class="q">我想睡到几点</div>
+      <div class="track"><div class="fill" style="width:60%"></div><div class="knob" style="left:60%"></div></div>
+      <div class="ticks"><span>7:05</span><span>7:23</span><span>7:40</span></div>
+    </div>
+    <div class="listhead"><span class="t">我的早晨</span><span class="e">点一项就改</span></div>
+    <div class="row"><span class="grip">⠿</span><span class="nm">洗漱</span><span class="flex">可压缩</span><span class="dur">15分</span></div>
+    <div class="row"><span class="grip">⠿</span><span class="nm">做饭吃饭</span><span class="flex skip">可跳过</span><span class="dur">40分</span></div>
+    <div class="row"><span class="grip">⠿</span><span class="nm">公交<span class="anchor">⏱8:10</span></span><span class="flex swap">可打车</span><span class="dur">45分</span></div>
+  </div></div>
+  <div class="cap">② 主屏·正红利 · 单屏：结果在上，清单在下就地改</div>
+</div>
+
+<!-- ③ 主屏 · 负红利 -->
+<div class="col"><div class="phone"><div class="notch"></div>
+  <div class="status"><span>7:26</span><span>缓冲5分·已开</span></div>
+  <div class="screen alt">
+    <div class="tag">这次别赖了</div>
+    <div class="hero">
+      <div class="lead">该起了</div>
+      <div class="big num">现在起<span class="unit"> 刚好</span></div>
+    </div>
+    <div class="latest">再睡就得砍点东西，要不要？</div>
+    <div class="slider">
+      <div class="q">还想多睡？挑一样松开</div>
+      <div class="chip"><span>不做饭</span><span class="save">能到 7:33</span></div>
+      <div class="chip g"><span>不做饭 + 打车</span><span class="save">能到 7:48</span></div>
+    </div>
+    <div class="foot">⟡ 不砍也行，现在起就是了</div>
+  </div></div>
+  <div class="cap">③ 负红利 · 没得睡了也不报警、不变红</div>
+</div>
+
+<!-- ④ 砍光仍迟到 -->
+<div class="col"><div class="phone"><div class="notch"></div>
+  <div class="status"><span>7:42</span><span>缓冲5分·已开</span></div>
+  <div class="screen alt">
+    <div class="tag">今天有点紧</div>
+    <div class="hero">
+      <div class="lead" style="color:var(--ink)">最多帮你到</div>
+      <div class="big num"><b>7:33</b></div>
+    </div>
+    <div class="latest">全砍光也会晚 <b>9 分钟</b>。要不要发个消息说一声？</div>
+    <div class="slider">
+      <div class="chip"><span>不做饭 + 打车（已是最省）</span><span class="save">省 32分</span></div>
+      <div class="chip g"><span>给同事发「我晚 10 分到」</span><span class="save">›</span></div>
+    </div>
+    <div class="foot">⟡ 偶尔迟到没什么，别慌</div>
+  </div></div>
+  <div class="cap">④ 砍光仍迟到 · 温和说实话，不指责</div>
+</div>
+
+<!-- ⑤ 任务展开编辑 -->
+<div class="col"><div class="phone"><div class="notch"></div>
+  <div class="status"><span>7:05</span><span>缓冲5分·已开</span></div>
+  <div class="screen">
+    <div class="tag">改这一项</div>
+    <h style="display:block;font-size:22px;color:var(--ink);font-weight:600;margin-top:16px">做饭吃饭</h>
+    <div class="slider" style="margin-top:18px">
+      <div class="q">要多久</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px">
+        <div style="width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);
+          display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink)">−</div>
+        <div class="num" style="font-size:40px;color:var(--ink)">40<span style="font-size:18px;font-family:PingFang SC,sans-serif;color:var(--ink-read)"> 分</span></div>
+        <div style="width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);
+          display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink)">＋</div>
+      </div>
+    </div>
+    <div class="listhead"><span class="t">忙不过来时，这项可以…</span></div>
+    <div class="row"><span class="nm">整段跳过（不吃了）</span><span class="flex skip">✓ 已选</span></div>
+    <div class="row"><span class="nm">压缩到最少</span><span class="flex">最少 10分</span></div>
+    <div class="row"><span class="nm">换个更快的</span><span class="flex">未设</span></div>
+    <div class="cta" style="margin-top:18px">完成</div>
+  </div></div>
+  <div class="cap">⑤ 任务展开编辑 · 时长步进 + 弹性怎么砍</div>
+</div>
+
+</body>
+</html>

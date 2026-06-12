@@ -1,0 +1,28 @@
+# gstack runtime scratch (browse daemon, ports, tokens) — never commit
+.gstack/
+.claude/settings.local.json
+
+# Node / Expo / React Native (for when code lands)
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Native
+ios/Pods/
+ios/build/
+android/.gradle/
+android/app/build/
+*.keystore
+!debug.keystore
+
+# Env / secrets
+.env
+.env*.local
+
+# macOS
+.DS_Store
