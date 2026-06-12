@@ -12,9 +12,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   computeLatestStart,
   cutsForTarget,
+  diffMinutes,
   formatClock,
+  resolveServiceDate,
   sleepDividend,
 } from '../engine';
+import type { HeroDividendMode } from '../components/HeroDividend';
 import type { CutAction, Flexibility, Routine, Task } from '../engine/types';
 import { CutChip } from '../components/CutChip';
 import { HeroDividend } from '../components/HeroDividend';
@@ -40,16 +43,23 @@ export function ResultScreen({ now = new Date() }: ResultScreenProps) {
   const [routine, setRoutine] = useState<Routine>(DEFAULT_ROUTINE);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
 
-  const latestResult = useMemo(() => computeLatestStart(routine, now), [routine, now]);
+  const serviceDate = useMemo(() => resolveServiceDate(routine, now), [routine, now]);
+  const latestResult = useMemo(
+    () => computeLatestStart(routine, serviceDate),
+    [routine, serviceDate],
+  );
   const dividendMinutes = useMemo(
     () => sleepDividend(latestResult.latestStart, now),
     [latestResult.latestStart, now],
   );
   const latestMinutes = minutesFromDate(latestResult.latestStart);
   const nowMinutes = minutesFromDate(now);
+  const serviceDateIsToday = isSameLocalDate(serviceDate, now);
+  const sliderMinimumMinutes = serviceDateIsToday ? nowMinutes : latestMinutes;
+  const sliderMaximumMinutes = sliderMax(sliderMinimumMinutes, latestMinutes);
 
   const [targetMinutes, setTargetMinutes] = useState<number>(() =>
-    Math.max(nowMinutes, latestMinutes),
+    Math.max(sliderMinimumMinutes, latestMinutes),
   );
 
   useEffect(() => {
@@ -67,20 +77,30 @@ export function ResultScreen({ now = new Date() }: ResultScreenProps) {
   }, []);
 
   useEffect(() => {
-    setTargetMinutes((current) => clamp(current, nowMinutes, sliderMax(nowMinutes, latestMinutes)));
-  }, [latestMinutes, nowMinutes]);
+    setTargetMinutes((current) => clamp(current, sliderMinimumMinutes, sliderMaximumMinutes));
+  }, [latestMinutes, sliderMaximumMinutes, sliderMinimumMinutes]);
 
   const targetWake = useMemo(
-    () => dateAtMinutes(now, targetMinutes),
-    [now, targetMinutes],
+    () => dateAtMinutes(serviceDate, targetMinutes),
+    [serviceDate, targetMinutes],
   );
   const cutsResult = useMemo(
-    () => cutsForTarget(routine, targetWake, now),
-    [routine, targetWake, now],
+    () => cutsForTarget(routine, targetWake, serviceDate),
+    [routine, targetWake, serviceDate],
   );
   const firstRunTemplate = routine.id === DEFAULT_ROUTINE.id;
   const selectedCuts = cutsResult.cuts;
   const cutButStillLate = !cutsResult.achievable && selectedCuts.length > 0;
+  const latestStartIsToday = isSameLocalDate(latestResult.latestStart, now);
+  const latestStartsSoon = isLatestStartImminent(latestResult.latestStart, now);
+  const heroMode = resolveHeroMode({
+    cutButStillLate,
+    dividendMinutes,
+    latestStartsSoon,
+  });
+  const offHoursLatestText = latestStartIsToday
+    ? `今天晚点叫你睡到最晚 ${formatClock(latestResult.latestStart)} 起`
+    : `明早叫你睡到最晚 ${formatClock(latestResult.latestStart)} 起`;
 
   const updateRoutine = useCallback((updater: (current: Routine) => Routine) => {
     setRoutine((current) => {
@@ -114,8 +134,8 @@ export function ResultScreen({ now = new Date() }: ResultScreenProps) {
     [updateRoutine],
   );
 
-  const minSliderValue = nowMinutes;
-  const maxSliderValue = sliderMax(nowMinutes, latestMinutes);
+  const minSliderValue = sliderMinimumMinutes;
+  const maxSliderValue = sliderMaximumMinutes;
 
   return (
     <SafeAreaView style={styles.root}>
@@ -125,10 +145,11 @@ export function ResultScreen({ now = new Date() }: ResultScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <HeroDividend
+          mode={heroMode}
           dividendMinutes={dividendMinutes}
           latestClock={formatClock(latestResult.latestStart)}
-          cutButStillLate={cutButStillLate}
           lateByMinutes={cutsResult.lateByMinutes}
+          offHoursLatestText={offHoursLatestText}
         />
 
         <SleepSlider
@@ -286,12 +307,55 @@ function formatMinutes(minutes: number): string {
   return formatClock(dateAtMinutes(new Date(2026, 0, 1), minutes));
 }
 
-function sliderMax(nowMinutes: number, latestMinutes: number): number {
-  return Math.max(nowMinutes + 60, latestMinutes + 60);
+function sliderMax(minimumMinutes: number, latestMinutes: number): number {
+  return Math.max(minimumMinutes + 60, latestMinutes + 60);
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));
+}
+
+const IMMINENT_WINDOW_MINUTES = 180;
+
+function isLatestStartImminent(latestStart: Date, now: Date): boolean {
+  if (!isSameLocalDate(latestStart, now)) {
+    return false;
+  }
+
+  const minutesUntilLatestStart = diffMinutes(latestStart, now);
+  return minutesUntilLatestStart >= 0 && minutesUntilLatestStart <= IMMINENT_WINDOW_MINUTES;
+}
+
+function isSameLocalDate(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+function resolveHeroMode({
+  cutButStillLate,
+  dividendMinutes,
+  latestStartsSoon,
+}: {
+  cutButStillLate: boolean;
+  dividendMinutes: number;
+  latestStartsSoon: boolean;
+}): HeroDividendMode {
+  if (!latestStartsSoon) {
+    return 'offHours';
+  }
+
+  if (cutButStillLate) {
+    return 'lateAfterCuts';
+  }
+
+  if (dividendMinutes <= 0) {
+    return 'wakeNow';
+  }
+
+  return 'sleepDividend';
 }
 
 const styles = StyleSheet.create({

@@ -64,11 +64,22 @@ describe('ResultScreen', () => {
   it('renders the negative sleep-dividend state without alarm copy', async () => {
     mockedLoadRoutine.mockResolvedValueOnce(testRoutine());
 
-    render(<ResultScreen now={fixedNow(7, 26)} />);
+    render(<ResultScreen now={fixedNow(7, 23)} />);
 
     expect(await screen.findByText('该起了')).toBeTruthy();
     expect(screen.getByText('现在起刚好')).toBeTruthy();
     expect(screen.getByText('不砍也行，现在起就是了')).toBeTruthy();
+  });
+
+  it('renders a calm off-hours state when the next wake time is far away', async () => {
+    mockedLoadRoutine.mockResolvedValueOnce(testRoutine());
+
+    render(<ResultScreen now={fixedNow(14, 47)} />);
+
+    expect(await screen.findByText('设好了')).toBeTruthy();
+    expect(screen.getByText('明早叫你睡到最晚 7:23 起')).toBeTruthy();
+    expect(screen.queryByText(/全砍光也会晚/)).toBeNull();
+    expect(screen.queryByText('该起了')).toBeNull();
   });
 
   it('surfaces cuts when the sleep target slider moves later', async () => {

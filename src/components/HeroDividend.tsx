@@ -2,20 +2,45 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, font, space, type } from '../theme';
 
+export type HeroDividendMode = 'sleepDividend' | 'wakeNow' | 'lateAfterCuts' | 'offHours';
+
 interface HeroDividendProps {
+  mode: HeroDividendMode;
   dividendMinutes: number;
   latestClock: string;
-  cutButStillLate: boolean;
   lateByMinutes: number;
+  offHoursLatestText: string;
 }
 
 export const HeroDividend = React.memo(function HeroDividend({
+  mode,
   dividendMinutes,
   latestClock,
-  cutButStillLate,
   lateByMinutes,
+  offHoursLatestText,
 }: HeroDividendProps) {
-  if (cutButStillLate) {
+  if (mode === 'offHours') {
+    return (
+      <View style={styles.root}>
+        <Text allowFontScaling style={styles.tag}>
+          闹钟交给我
+        </Text>
+        <Text
+          allowFontScaling
+          accessibilityLabel="设好了"
+          style={[styles.number, styles.nowText]}
+          testID="hero-dividend-text"
+        >
+          设好了
+        </Text>
+        <Text allowFontScaling style={styles.latest}>
+          {offHoursLatestText}
+        </Text>
+      </View>
+    );
+  }
+
+  if (mode === 'lateAfterCuts') {
     return (
       <View style={styles.root}>
         <Text allowFontScaling style={styles.tag}>
@@ -39,7 +64,7 @@ export const HeroDividend = React.memo(function HeroDividend({
     );
   }
 
-  if (dividendMinutes <= 0) {
+  if (mode === 'wakeNow') {
     return (
       <View style={styles.root}>
         <Text allowFontScaling style={styles.tag}>
